@@ -50,3 +50,14 @@ img.access-mark{display:block;width:64px;height:64px;object-fit:contain;backgrou
  .mobile-nav .nav-item{min-width:0;width:100%;padding:5px 2px;font-size:.6875rem;line-height:1.25;text-align:center;white-space:normal}.mobile-nav .nav-item span{max-width:100%;overflow-wrap:anywhere}
 }
 @media(max-width:380px){.hub-grid,.material-cards{grid-template-columns:minmax(0,1fr)}.material-card:last-child{grid-column:auto}.stat{padding:14px}.header-right{gap:7px}.header-right .btn{padding:8px 10px}}
+/* Monthly POA controls remain usable on narrow phone screens. */
+.poa-monthbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:28px;padding:18px;background:#fff;border:1px solid #dce1e6;border-radius:16px}
+.poa-monthbar label{font-weight:650}.poa-monthbar select{min-width:180px;max-width:100%;padding:12px;font:inherit;border:1px solid #cbd2d9;border-radius:10px;background:#fff;color:#193240}
+.poa-monthbar [role=alert]{flex-basis:100%;color:#a72445}
+.poa-upload,.poa-preview{margin:24px 0}.poa-upload label{display:block;font-weight:650;margin-bottom:10px}
+#poa-files{display:block;max-width:100%;font:inherit;margin:12px 0}#poa-selection,#poa-status,.poa-file h3{overflow-wrap:anywhere}
+#poa-status{margin:18px 0;font-weight:600}#poa-status[role=alert]{color:#a72445}
+.poa-file{padding:18px 0;border-bottom:1px solid #dce1e6}.poa-file details{margin:12px 0}.poa-file summary{cursor:pointer;font-weight:600;min-height:44px}
+.poa-example{padding:14px 0;border-top:1px solid #e3e7ec}.poa-example p{margin:6px 0;overflow-wrap:anywhere}
+.poa-check{display:flex;align-items:flex-start;gap:12px;margin:16px 0;font-size:1rem}.poa-check input{width:24px;height:24px;flex-shrink:0}
+@media(max-width:640px){.poa-monthbar{align-items:stretch;flex-direction:column}.poa-monthbar select,.poa-monthbar .btn{width:100%;min-width:0}.poa-upload,.poa-preview{padding:18px}#poa-page .actions{display:flex;flex-direction:column}#poa-page .actions .btn{width:100%;white-space:normal}.poa-file h3{font-size:1.05rem}}

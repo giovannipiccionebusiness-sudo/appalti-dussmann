@@ -9,7 +9,8 @@
  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function clear(){generation++;token='';user=null;window.Appalti.ready=false;sessionStorage.removeItem('appalti-token');document.body.classList.add('locked');document.getElementById('main').replaceChildren();document.getElementById('modal').close();}
  async function api(action,data={}){
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{})},body:JSON.stringify({action,...data}),cache:'no-store'});
+  const multipart=data instanceof FormData;if(multipart)data.set('action',action);
+  const r=await fetch(endpoint,{method:'POST',headers:{...(!multipart?{'Content-Type':'application/json'}:{}),...(token?{'Authorization':'Bearer '+token}:{})},body:multipart?data:JSON.stringify({action,...data}),cache:'no-store'});
   let result;try{result=await r.json()}catch{throw Error('Servizio non disponibile. Riprova tra poco.')}
   if(!r.ok){if(r.status===401&&action!=='login'){clear();login(result.error)}throw Error(result.error||'Operazione non riuscita.')}
   return result;
@@ -79,5 +80,5 @@
   try{const {url}=await api('asset',{cdc,filename:a.dataset.file});if(tab)tab.location=url+'&download='+encodeURIComponent(a.dataset.file);else{const link=document.createElement('a');link.href=url+'&download='+encodeURIComponent(a.dataset.file);link.textContent='Apri il documento';link.target='_blank';link.rel='noopener';const p=document.getElementById('modal-body');p.replaceChildren(link);if(!document.getElementById('modal').open)document.getElementById('modal').showModal()}}
   catch(err){if(tab)tab.close();window.alert(err.message)}
  },true);
- window.Appalti={ready:false,api,get cdc(){return cdc},async start(callback){onReady=callback;if(!token){login();return}try{user=(await api('me')).user;if(user.mustChange)changePin(true);else await activate()}catch(e){clear();login(e.message)}},asset:filename=>api('asset',{cdc,filename})};
+ window.Appalti={ready:false,api,get user(){return user},get cdc(){return cdc},async start(callback){onReady=callback;if(!token){login();return}try{user=(await api('me')).user;if(user.mustChange)changePin(true);else await activate()}catch(e){clear();login(e.message)}},asset:filename=>api('asset',{cdc,filename})};
 })();
