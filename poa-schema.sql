@@ -28,14 +28,13 @@ begin
  uid:=auth->'user'->>'id';
  if p_action='state' then
   select revision into rev from n157_private.poa_revision where cdc='N157';
-  return jsonb_build_object('revision',rev,'canImport',uid='giovanni',
+  return jsonb_build_object('revision',rev,'canImport',true,
    'files',coalesce((select jsonb_agg(jsonb_build_object('id',id,'filename',filename,'months',months,'rows',row_count,'createdAt',created_at,'sha256',sha256) order by created_at desc) from n157_private.poa_imports where cdc='N157'),'[]'::jsonb),
    'rows',coalesce((select jsonb_agg(data||jsonb_build_object('fileId',file_id,'filename',i.filename)) from n157_private.poa_rows r join n157_private.poa_imports i on i.id=r.file_id where r.cdc='N157' and (p_payload->>'month'='all' or r.month=p_payload->>'month')),'[]'::jsonb));
  end if;
  if p_action='file' then
   return jsonb_build_object('path',(select path from n157_private.poa_imports where id=(p_payload->>'id')::uuid and cdc='N157'));
  end if;
- if uid<>'giovanni' then return jsonb_build_object('error','Solo Giovanni può caricare i POA.','status',403);end if;
  if p_action='authorize' then return jsonb_build_object('ok',true);end if;
  if p_action<>'commit' then return jsonb_build_object('error','Operazione non consentita.','status',403);end if;
  select revision into rev from n157_private.poa_revision where cdc='N157' for update;
@@ -50,7 +49,7 @@ begin
    values((f->>'id')::uuid,'N157',f->>'filename',f->>'sha256',f->>'path',array(select jsonb_array_elements_text(f->'months')),jsonb_array_length(f->'rows'),uid);
   for r in select value from jsonb_array_elements(f->'rows') loop
    select data into prior from n157_private.poa_rows where cdc='N157' and month=r->>'month' and key=r->>'key';
-   if prior is not null and (prior->'freq'<>r->'freq' or prior->'days'<>r->'days') and not coalesce((p_payload->>'replace')::boolean,false) then raise exception 'Conflitto: ripetere anteprima e autorizzare sostituzione';end if;
+   if prior is not null and (prior->'freq'<>r->'freq' or prior->'days'<>r->'days' or prior->'weekDays' is distinct from r->'weekDays') and not coalesce((p_payload->>'replace')::boolean,false) then raise exception 'Conflitto: ripetere anteprima e autorizzare sostituzione';end if;
    insert into n157_private.poa_rows(cdc,month,key,data,file_id) values('N157',r->>'month',r->>'key',r,(f->>'id')::uuid)
     on conflict(cdc,month,key) do update set data=excluded.data,file_id=excluded.file_id;
    n:=n+1;

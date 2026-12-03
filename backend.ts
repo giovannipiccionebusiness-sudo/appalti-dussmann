@@ -39,7 +39,7 @@ async function uploadRequest(req:Request,token:string){
   if(seen.has(sha256)||state.files.some((f:any)=>f.sha256===sha256))throw Error('File già caricato o duplicato nella selezione: '+entry.name);seen.add(sha256);
   const parsed=parsePoa(XLSX.read(bytes,{type:'array',sheetRows:20001,cellFormula:false,cellHTML:false}),XLSX,entry.name);
   parsed.rows=alignRows(data,reference.rows,parsed.rows);
-  for(const r of parsed.rows){const k=r.month+'|'+r.key,old:any=existing.get(k);if(old&&JSON.stringify([old.freq,old.days])!==JSON.stringify([r.freq,r.days]))conflicts++;existing.set(k,r);}
+  for(const r of parsed.rows){const k=r.month+'|'+r.key,old:any=existing.get(k);if(old&&JSON.stringify([old.freq,old.days,old.weekDays??null])!==JSON.stringify([r.freq,r.days,r.weekDays??null]))conflicts++;existing.set(k,r);}
   batches.push({...parsed,id:crypto.randomUUID(),sha256,bytes});
  }
  if(action==='poa_preview')return reply({revision:state.revision,conflicts,files:batches.map(({bytes,rows,...b})=>({...b,count:rows.length,sites:new Set(rows.map((r:any)=>r.site)).size,sample:rows.slice(0,8)}))});

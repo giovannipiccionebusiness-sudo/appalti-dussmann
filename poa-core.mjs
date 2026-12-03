@@ -3,6 +3,9 @@ export const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036
 export const keyOf = r => [r.site,r.area,r.kind,norm(r.task).replace(/^presidio /,'')].join('|');
 const months=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 export function frequency(f){return ({G:'Giornaliera',S:'1 volta a settimana',M:'1 volta al mese',A:'1 volta all’anno'}[f] || (/^S\/(\d+)$/.test(f)?f.split('/')[1]+' volte a settimana':/^M\/(\d+)$/.test(f)?f.split('/')[1]+' volte al mese':/^(\d+)M$/.test(f)?'1 volta ogni '+f.slice(0,-1)+' mesi':f));}
+export function weeklyDays(text){const match=String(text??'').match(/\(\s*([56])\s*g\s*\)|([56])\s*giorni\s*(?:\/\s*settimana|a\s+settimana)/i);return match?Number(match[1]||match[2]):null;}
+export function dailyFrequency(days){return days?`1 volta al giorno su ${days} giorni/settimana`:'Giornaliera · giorni settimanali non specificati';}
+export function siteSchedule(plan,site){const values=[...new Set(plan.filter(p=>p.site===site&&p.freq==='G'&&p.kind==='Base').map(p=>p.weekDays||weeklyDays(p.frequency)).filter(Boolean))].sort();return values.length?`Attività giornaliere su ${values.join(' e ')} giorni/settimana${values.length>1?' · secondo la zona':''}`:'Giorni settimanali non specificati per questo edificio';}
 export function assertWorkbookSize(bytes){
  if(bytes.length>10*1024*1024)throw Error('Ogni file può pesare al massimo 10 MB.');
  // Bound ZIP expansion before passing OOXML to the Excel reader.
@@ -23,13 +26,13 @@ export function parsePoa(wb,XLSX,filename){
   const fr=rows[header].findIndex(v=>/^freq\.?$/i.test(String(v).trim())),days=[];
   for(let c=fr+1;c<rows[header].length;c++){const d=Number(rows[header][c]);if(Number.isInteger(d)&&d>=1&&d<=31)days.push([c,d]);}
   if(days.length<28)throw Error('Colonne del calendario mancanti nel foglio '+sheet+'.');
-  const maxDay=new Date(Number(pm[2]),m+1,0).getDate();let site='',kind='',area=0,service='';recognised++;periods.add(month);
+  const maxDay=new Date(Number(pm[2]),m+1,0).getDate();let site='',kind='',area=0,areaWeekDays=null,service='';recognised++;periods.add(month);
   for(let i=header+1;i<rows.length;i++){
    const row=rows[i],text=String(row[0]||'').trim(),n=norm(text),freq=String(row[fr]||'').trim().toUpperCase();
    if(text.length>2000)throw Error('Testo troppo lungo alla riga '+(i+1));
-   const building=text.match(/^(GUFL\d+_\d+)\b/i);if(building){site=building[1].toUpperCase();kind='';area=0;service='';continue;}
-   if(n.startsWith('servizio ')){service=n;area=0;kind=n.includes('presidio')?'Presidio':n.includes('programmabili')?'Programmabile':'Base';continue;}
-   const a=text.match(/Area\s+Omogenea\s+(\d+)/i);if(a){area=Number(a[1]);continue;}
+   const building=text.match(/^(GUFL\d+_\d+)\b/i);if(building){site=building[1].toUpperCase();kind='';area=0;areaWeekDays=null;service='';continue;}
+   if(n.startsWith('servizio ')){service=n;area=0;areaWeekDays=null;kind=n.includes('presidio')?'Presidio':n.includes('programmabili')?'Programmabile':'Base';continue;}
+   const a=text.match(/Area\s+Omogenea\s+(\d+)/i);if(a){area=Number(a[1]);areaWeekDays=weeklyDays(text);continue;}
    if(!freq)continue;
    if(!service.includes('pulizia')){ignored++;continue;}
    if(!site||!kind)throw Error('Sede o servizio non riconosciuto alla riga '+(i+1));
@@ -38,23 +41,26 @@ export function parsePoa(wb,XLSX,filename){
    const scheduled=[];
    for(const [c,d] of days){const val=String(row[c]??'').trim();if(!val)continue;if(!/^(x|1|✓|✔)$/i.test(val))throw Error('Indicazione calendario non riconosciuta alla riga '+(i+1)+', giorno '+d+'.');if(d>maxDay)throw Error('Data non valida: giorno '+d+' di '+month+'.');scheduled.push(d);}
    const task=kind==='Programmabile'?text.replace(/\s*-\s*Tipo\s*\d+.*$/i,'').trim():text;
-   const r={site,area:ra,kind,task,freq,days:scheduled,sheet,row:i+1};r.key=keyOf(r);records.push({...r,month});
+   const declaredDays=weeklyDays(text)||areaWeekDays;
+   const r={site,area:ra,kind,task,freq,weekDays:freq==='G'?declaredDays:null,weekDaysSource:freq==='G'&&declaredDays?'POA':null,days:scheduled,sheet,row:i+1};r.key=keyOf(r);records.push({...r,month});
   }
  }
  if(!recognised||!records.length)throw Error('Nessuna attività di pulizia POA riconosciuta. Usa il modello POA con colonne Freq. e giorni.');
- const seen=new Map();for(const r of records){const k=r.month+'|'+r.key,old=seen.get(k);if(old&&JSON.stringify([old.freq,old.days])!==JSON.stringify([r.freq,r.days]))throw Error('Attività duplicata con dati diversi: '+r.site+', riga '+r.row);seen.set(k,r);}
+ const seen=new Map();for(const r of records){const k=r.month+'|'+r.key,old=seen.get(k);if(old&&JSON.stringify([old.freq,old.days,old.weekDays])!==JSON.stringify([r.freq,r.days,r.weekDays]))throw Error('Attività duplicata con dati diversi: '+r.site+', riga '+r.row);seen.set(k,r);}
  return {filename,ignored,months:[...periods].sort(),rows:[...seen.values()]};
 }
 export function overlay(base,rows,month){
  const d=structuredClone(base),lookup=new Map(rows.map(r=>[r.key,r]));
  const imported=month!=='2026-12';
- d.plan=d.plan.map(p=>{const r=lookup.get(keyOf(p));if(!r)return imported?{...p,days:'Non presente nel POA selezionato',frequency:p.frequency+' · riferimento PDA',source:p.source.replace(/;?\s*POA![^;]+/g,''),note:''}:p;
- return {...p,freq:r.freq,frequency:frequency(r.freq),days:r.days.length?r.days.join(', '):'Non calendarizzata',note:'',source:p.source.replace(/;?\s*POA![^;]+/g,'')+'; POA '+month+' · '+r.filename+' · '+r.sheet+'!A'+r.row,poaFile:r.fileId};});
+ d.plan=d.plan.map(p=>{const r=lookup.get(keyOf(p));const baseDays=weeklyDays(p.frequency);if(!r)return imported?{...p,weekDays:baseDays,weekDaysSource:baseDays?'PDA':null,days:'Non presente nel POA selezionato',frequency:p.frequency+' · riferimento PDA',source:p.source.replace(/;?\s*POA![^;]+/g,''),note:''}:{...p,weekDays:baseDays,weekDaysSource:baseDays?'PDA':null};
+ const weekDays=r.freq==='G'?(r.weekDays||weeklyDays(r.task)||baseDays):null;
+ return {...p,freq:r.freq,weekDays,weekDaysSource:r.weekDaysSource||(weeklyDays(r.task)?'POA':weekDays?'PDA':null),frequency:r.freq==='G'?dailyFrequency(weekDays):frequency(r.freq),days:r.days.length?r.days.join(', '):'Non calendarizzata',note:'',source:p.source.replace(/;?\s*POA![^;]+/g,'')+'; POA '+month+' · '+r.filename+' · '+r.sheet+'!A'+r.row,poaFile:r.fileId};});
  for(const a of d.activities){if(a.codes==='Presidio')continue;const fs=[...new Set(d.plan.filter(p=>a.sites.includes(p.site)&&p.area===a.area&&norm(p.task)===norm(a.task)).map(p=>p.frequency))];if(fs.length)a.frequency=fs.length===1?fs[0]:'Frequenze diverse per sede · apri la scheda';}
- return d;
+ d.sites=d.sites.map(s=>({...s,schedule:siteSchedule(d.plan,s.code)}));return d;
 }
 export function alignRows(base,reference,rows){
  const byRow=new Map(reference.map(r=>[r.row,r])),aliases=new Map(),keys=new Set(base.plan.map(keyOf));
  for(const p of base.plan){const n=p.source.match(/POA!A(\d+)/);if(!n)continue;const r=byRow.get(Number(n[1]));if(r)aliases.set(r.key,keyOf(p));}
- return rows.map(r=>{const key=aliases.get(r.key)||r.key;if(!keys.has(key))throw Error('Attività non associata al piano: '+r.site+', '+r.sheet+' riga '+r.row+'. Verifica descrizione e tipo di area.');return {...r,key};});
+ const plan=new Map(base.plan.map(p=>[keyOf(p),p]));
+ return rows.map(r=>{const key=aliases.get(r.key)||r.key;if(!keys.has(key))throw Error('Attività non associata al piano: '+r.site+', '+r.sheet+' riga '+r.row+'. Verifica descrizione e tipo di area.');const weekDays=r.freq==='G'?(r.weekDays||weeklyDays(plan.get(key).frequency)):null;return {...r,key,weekDays,weekDaysSource:r.weekDaysSource||(weekDays?'PDA':null)};});
 }
