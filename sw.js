@@ -1,8 +1,8 @@
 'use strict';
 const CACHE_PREFIX='appalti-dussmann-shell-';
-const CACHE_NAME=CACHE_PREFIX+'v5';
+const CACHE_NAME=CACHE_PREFIX+'v6';
 const ROOT=new URL('./',self.location.href);
-const SHELL=['./','index.html','style.css?v=5','access.js?v=5','boot.js?v=2','pwa.js?v=5','logo-dussmann.jpg','app-icon-180.png?v=5','app-icon-192.png?v=5','app-icon-512.png?v=5','app-icon-maskable-512.png?v=5'].map(p=>new URL(p,ROOT).href);
+const SHELL=['./','index.html','style.css?v=6','access.js?v=5','boot.js?v=2','pwa.js?v=6','logo-dussmann.jpg','app-icon-180.png?v=5','app-icon-192.png?v=5','app-icon-512.png?v=5','app-icon-maskable-512.png?v=5'].map(p=>new URL(p,ROOT).href);
 const ASSETS=new Set(SHELL);
 // The installation manifest must always be fresh, including for old cached URLs.
 const MANIFEST_PATH=new URL('manifest.webmanifest',ROOT).pathname;
