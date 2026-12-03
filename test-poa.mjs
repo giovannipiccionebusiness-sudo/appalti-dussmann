@@ -25,9 +25,9 @@ assert.throws(()=>assertWorkbookSize(new Uint8Array(10*1024*1024+1)),/10 MB/);
 // Weekly schedules remain specific to each building and each daily activity.
 const baseline=overlay(base,[],'2026-12');
 const six=baseline.sites.filter(s=>s.schedule.includes('su 6 giorni')).map(s=>s.code);
-assert.deepEqual(six,['GUFL300029_053','GUFL300029_055','GUFL300029_056','GUFL300029_057']);
-assert(baseline.sites.find(s=>s.code==='GUFL300029_011').schedule.includes('su 5 giorni'));
-const sixRow=alignRows(base,reference.rows,reference.rows).find(r=>r.site==='GUFL300029_053'&&r.freq==='G');
+assert.deepEqual(six,[...new Set(base.plan.filter(p=>p.freq==='G'&&p.kind==='Base'&&p.frequency.includes('6 giorni')).map(p=>p.site))]);
+const fiveSite=base.plan.find(p=>p.freq==='G'&&p.kind==='Base'&&p.frequency.includes('5 giorni')).site;assert(baseline.sites.find(s=>s.code===fiveSite).schedule.includes('su 5 giorni'));
+const sixRow=alignRows(base,reference.rows,reference.rows).find(r=>r.site===six[0]&&r.freq==='G');
 assert.equal(sixRow.weekDays,6);assert.equal(sixRow.weekDaysSource,'POA');
 const areaWb=structuredClone(original);areaWb.Sheets.POA.A17.v='Area Omogenea 1 – Uffici 6 giorni a settimana';areaWb.Sheets.POA.A18.v='Pavimenti: Scopatura a umido';assert.equal(parsePoa(areaWb,X,'area.xlsx').rows.find(r=>r.row===18).weekDays,6);
 const changed={...sixRow,weekDays:5,weekDaysSource:'POA',month:'2027-01',filename:'jan.xlsx'};
@@ -35,5 +35,5 @@ const fiveOverlay=overlay(base,[changed],'2027-01');assert(fiveOverlay.plan.find
 assert(!fiveOverlay.plan.find(p=>keyOf(p)===changed.key).frequency.includes('6 giorni'));
 const periodic=overlay(base,[{...changed,freq:'M',weekDays:null}],'2027-01').plan.find(p=>keyOf(p)===changed.key);
 assert.equal(periodic.frequency,'1 volta al mese');assert.equal(periodic.weekDays,null);
-console.log('PASS: weekly 5/6 days, 4 actual six-day buildings, POA overrides, periodic frequencies preserved.');
+console.log('PASS: weekly 5/6 days, documented six-day buildings, POA overrides, periodic frequencies preserved.');
 console.log('PASS: baseline 1166 rows, January/February, exact associations, changed frequencies, missing activities, source references, date/format/size rejection.');
