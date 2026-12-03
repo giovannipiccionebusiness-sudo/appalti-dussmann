@@ -2,7 +2,7 @@ begin;
 create schema if not exists n157_private;
 revoke all on schema n157_private from public, anon, authenticated;
 create table n157_private.members (
- id text primary key check(id in ('donato','sergio','giovanni')),
+ id text primary key check(id in ('donato','sergio','giovanni','sara')),
  name text not null, pin_hash text not null,
  cdcs text[] not null, must_change boolean not null default true,
  active boolean not null default true, failed integer not null default 0,
@@ -100,7 +100,7 @@ begin
  end if;
  if p_action='reset_pin' and u.id='giovanni' then
   v_target:=p_payload->>'user';
-  if v_target not in ('donato','sergio') then return jsonb_build_object('error','Utente non valido.'); end if;
+  if v_target not in ('donato','sergio','sara') then return jsonb_build_object('error','Utente non valido.'); end if;
   raw_token:=(10000000+(('x'||substr(encode(extensions.gen_random_bytes(4),'hex'),1,8))::bit(32)::bigint%90000000))::text;
   update n157_private.members set pin_hash=extensions.crypt(raw_token,extensions.gen_salt('bf',10)),must_change=true,failed=0,locked_until=null where id=v_target;
   delete from n157_private.sessions where member_id=v_target;

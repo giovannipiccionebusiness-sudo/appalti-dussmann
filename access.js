@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const endpoint='https://dpbiyrhkpgvqwbneorll.supabase.co/functions/v1/appalti-access';
- const names={donato:'Donato Perrone',sergio:'Sergio Cesano',giovanni:'Giovanni Piccione'};
+ const names={donato:'Donato Perrone',sergio:'Sergio Cesano',sara:'Sara La Cordara',giovanni:'Giovanni Piccione'};
  const cdcs={N157:'Unisalento',N153:'Corte d’Appello Lecce',N148:'ENAV Brindisi'};
  let token=sessionStorage.getItem('appalti-token')||'',user=null,cdc='N157',onReady;
  let generation=0;
@@ -66,7 +66,7 @@
  }
  async function logout(){try{await api('logout')}catch{}clear();login();}
  async function account(){
-  const modal=document.getElementById('modal');document.getElementById('modal-body').innerHTML=`<h2 class="modal-title">${escape(user.name)}</h2><p>CDC abilitati: ${user.cdcs.join(', ')}</p><div class="actions"><button class="btn" id="change-pin-button">Cambia il mio PIN</button></div>${user.id==='giovanni'?'<hr><h3>Ripristina il PIN di un collega</h3><p class="detail-small">Il nuovo PIN sarà temporaneo. Il collega dovrà cambiarlo al primo accesso.</p><div class="actions"><button class="btn secondary" data-reset-user="donato">Donato Perrone</button><button class="btn secondary" data-reset-user="sergio">Sergio Cesano</button></div><p id="reset-result" role="status"></p>':''}`;
+  const modal=document.getElementById('modal');document.getElementById('modal-body').innerHTML=`<h2 class="modal-title">${escape(user.name)}</h2><p>CDC abilitati: ${user.cdcs.join(', ')}</p><div class="actions"><button class="btn" id="change-pin-button">Cambia il mio PIN</button></div>${user.id==='giovanni'?'<hr><h3>Ripristina il PIN di un collega</h3><p class="detail-small">Il nuovo PIN sarà temporaneo. Il collega dovrà cambiarlo al primo accesso.</p><div class="actions"><button class="btn secondary" data-reset-user="donato">Donato Perrone</button><button class="btn secondary" data-reset-user="sergio">Sergio Cesano</button><button class="btn secondary" data-reset-user="sara">Sara La Cordara</button></div><p id="reset-result" role="status"></p>':''}`;
   modal.showModal();document.getElementById('change-pin-button').onclick=()=>changePin(false);
   document.querySelectorAll('[data-reset-user]').forEach(b=>b.onclick=async()=>{
    b.disabled=true;const el=document.getElementById('reset-result');el.textContent='';
