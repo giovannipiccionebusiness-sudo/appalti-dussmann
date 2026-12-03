@@ -1,6 +1,9 @@
-import './poa.js?v=16';
+import {renderN153} from './n153.js?v=17';
+import './poa.js?v=17';
 'use strict';
 window.Appalti.start(async(data,cdc)=>{
+ if(cdc==='N153'){delete window.N157;renderN153(data);return;}
+
  if(!window.Appalti.renderApp){
   const {code}=await window.Appalti.api('operational_code');
   if(!window.Appalti.ready)return;
@@ -8,5 +11,5 @@ window.Appalti.start(async(data,cdc)=>{
   document.body.append(script);
  }
  const prepared=await window.Poa.activate(data,cdc);
- if(window.Appalti.ready)window.Appalti.renderApp(prepared,cdc);
+ if(window.Appalti.ready&&window.Appalti.cdc===cdc)window.Appalti.renderApp(prepared,cdc);
 });

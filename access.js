@@ -57,7 +57,7 @@
   const main=document.getElementById('main');main.innerHTML='<p>Caricamento dei dati riservati…</p>';
   try{
    let data=null;
-   if(cdc==='N157'){
+   if(cdc==='N157'||cdc==='N153'){
     const {url}=await api('asset',{cdc,filename:'data.json'});
     const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Dati non disponibili. Riprova.');data=await r.json();
    }

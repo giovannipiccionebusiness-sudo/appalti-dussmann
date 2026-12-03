@@ -1,4 +1,4 @@
-import {dailyPresidio} from './presidio-math.mjs?v=16';
+import {dailyPresidio} from './presidio-math.mjs?v=17';
 import {overlay} from './poa-core.mjs?v=11';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=m=>new Date(Number(m.slice(0,4)),Number(m.slice(5))-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
