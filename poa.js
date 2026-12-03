@@ -1,3 +1,4 @@
+import {dailyPresidio} from './presidio-math.mjs?v=16';
 import {overlay} from './poa-core.mjs?v=11';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=m=>new Date(Number(m.slice(0,4)),Number(m.slice(5))-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
@@ -53,12 +54,42 @@ function highlightSites(){
  const html=options.map(([value,name,count])=>`<button class="chip ${select.value===value?'active':''}" data-site-state="${value}" aria-pressed="${select.value===value}">${name} (${count})</button>`).join('');
  if(summary.innerHTML!==html){summary.innerHTML=html;summary.querySelectorAll('[data-site-state]').forEach(button=>button.onclick=()=>{select.value=button.dataset.siteState;select.dispatchEvent(new Event('change',{bubbles:true}));highlightSites();});}
 }
-const sitesObserver=new MutationObserver(()=>highlightSites());
+const dailyNumber=n=>Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+function appendDaily(container,result,isStat=false,combined=false){
+ if(!container)return;
+ let box=container.querySelector('.pres-daily');if(!box){box=document.createElement('div');box.className=(isStat?'stat ':'')+'pres-daily';container.append(box);}
+ const basis=result?(result.days?`${result.days} giorni POA · ${label(month)}`:'Somma delle medie dei servizi'):'Nessuna data disponibile nel POA selezionato';
+ const html=`<strong>${result?dailyNumber(result.daily):'—'}</strong><span>${combined?'Somma medie':'Media ore'} / giorno POA</span><small>${esc(basis)}</small>`;
+ if(box.innerHTML!==html)box.innerHTML=html;
+ if(isStat)container.classList.add('pres-daily-stats');
+}
+function highlightPresidio(){
+ if(!safe())return;
+ const data=window.N157?.data;if(!data)return;
+ const definitions=data.activities.filter(a=>a.codes==='Presidio').map(a=>{
+  const row=data.plan.find(p=>p.kind==='Presidio'&&a.sites.includes(p.site)&&p.area===a.area);
+  return {a,row,result:dailyPresidio(a.hours,row?.days,month),id:a.area===3?'bags':/extra/i.test(a.task)?'extra':'urban'};
+ });
+ const route=location.hash.slice(1).split('?')[0];
+ if(route==='presidio'){
+  main().querySelectorAll('.pres-card').forEach(card=>{const id=card.querySelector('[data-pres-detail]')?.dataset.presDetail;const def=definitions.find(d=>d.id===id);if(def)appendDaily(card.querySelector('.pres-averages'),def.result);});
+  const all=definitions.length&&definitions.every(d=>d.result);
+  const dayCounts=all?[...new Set(definitions.map(d=>d.result.days))]:[];
+  appendDaily(main().querySelector('.stats'),all?{daily:definitions.reduce((s,d)=>s+d.result.daily,0),days:dayCounts.length===1?dayCounts[0]:null}:null,true,dayCounts.length>1);
+  const note=main().querySelector('.notice');
+  const text='Medie indicative: ore annue ÷ 12 per il mese e ÷ 52 per la settimana. Per il giorno POA: quota mensile ÷ giorni programmati per ciascun servizio nel mese selezionato. Sono monte ore complessivo del servizio, non ore per singolo addetto o turni già assegnati.';
+  if(note&&note.textContent!==text)note.textContent=text;
+ }
+ const detail=document.getElementById('modal-body'),stats=detail?.querySelector('.stats');
+ if(stats){const def=definitions.find(d=>d.row&&detail.textContent.includes(d.row.site));if(def){appendDaily(stats,def.result,true);let note=detail.querySelector('.pres-daily-note');if(!note){note=document.createElement('p');note.className='minor pres-daily-note';note.textContent='Media giornaliera indicativa: (ore annue ÷ 12) ÷ giorni POA del mese. Non è la durata di un turno né una quota assegnata alla singola sede.';stats.after(note);}}}
+}
+const sitesObserver=new MutationObserver(()=>{highlightSites();highlightPresidio();});
 const sitesRoot=main();if(sitesRoot)sitesObserver.observe(sitesRoot,{childList:true,subtree:true});
+const dailyModal=document.getElementById('modal-body');if(dailyModal)sitesObserver.observe(dailyModal,{childList:true,subtree:true});
 function decorate(){
  if(!safe()||!base)return;
  const route=location.hash.slice(1).split('?')[0]||'home';
- highlightSites();
+ highlightSites();highlightPresidio();
  const foot=document.querySelector('.side-foot small');if(foot)foot.textContent='PDA Rev.03 · POA '+label(month);
  const crumb=document.getElementById('breadcrumb');if(crumb&&!crumb.textContent.endsWith(' · '+label(month)))crumb.textContent+=' · '+label(month);
  if(route==='docs'){

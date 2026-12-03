@@ -67,3 +67,5 @@ img.access-mark{display:block;width:64px;height:64px;object-fit:contain;backgrou
 .site-card.site-operating{border-left:3px solid #31816a}.site-card.site-planned{border-left:3px solid #bf861c;background:#fffdf6}.site-state{display:inline-block;margin:12px 0 0;padding:4px 9px;border-radius:6px;font-size:.875rem;line-height:1.35;font-weight:650;max-width:100%;overflow-wrap:anywhere}.site-state.is-active{background:#e8f4ee;color:#215e49}.site-state.is-planned{background:#fff0ca;color:#77500e}.site-state-summary{margin:18px 0 8px;gap:8px}.site-state-summary button{white-space:normal}
 
 .site-planned .badges .badge.future{display:none}
+
+.pres-daily{min-width:0}.pres-averages>.pres-daily{grid-column:1/-1;border-top:1px solid #d5dee7;padding-top:12px}.pres-daily small{display:block;color:#607184;font-size:.875rem;line-height:1.4;margin-top:6px;overflow-wrap:anywhere}.pres-daily-stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important}.pres-daily-note{line-height:1.5}@media(max-width:640px){.pres-daily-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pres-daily-stats .stat strong{font-size:clamp(1.3rem,6vw,2rem)}}
