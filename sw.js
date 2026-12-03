@@ -1,8 +1,8 @@
 'use strict';
 const CACHE_PREFIX='appalti-dussmann-shell-';
-const CACHE_NAME=CACHE_PREFIX+'v22';
+const CACHE_NAME=CACHE_PREFIX+'v23';
 const ROOT=new URL('./',self.location.href);
-const SHELL=['./','index.html','style.css?v=19','access.js?v=17','boot.js?v=22','layout.js?v=8','n153.js?v=22','activity-catalog.mjs?v=22','activity-presentation.mjs?v=22','poa.js?v=17','presidio-math.mjs?v=17','poa-core.mjs?v=11','pwa.js?v=7','logo-dussmann.jpg','app-icon-180.png?v=5','app-icon-192.png?v=5','app-icon-512.png?v=5','app-icon-maskable-512.png?v=5'].map(p=>new URL(p,ROOT).href);
+const SHELL=['./','index.html','style.css?v=19','access.js?v=17','boot.js?v=23','layout.js?v=8','n153.js?v=23','activity-catalog.mjs?v=22','activity-presentation.mjs?v=22','poa.js?v=17','presidio-math.mjs?v=17','poa-core.mjs?v=11','pwa.js?v=7','logo-dussmann.jpg','app-icon-180.png?v=5','app-icon-192.png?v=5','app-icon-512.png?v=5','app-icon-maskable-512.png?v=5'].map(p=>new URL(p,ROOT).href);
 const ASSETS=new Set(SHELL);
 // The installation manifest must always be fresh, including for old cached URLs.
 const MANIFEST_PATH=new URL('manifest.webmanifest',ROOT).pathname;
