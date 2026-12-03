@@ -14,7 +14,7 @@
   if(!r.ok){if(r.status===401&&action!=='login'){clear();login(result.error)}throw Error(result.error||'Operazione non riuscita.')}
   return result;
  }
- function frame(title,sub,content){root.hidden=false;root.innerHTML=`<section class="access-card"><div class="access-mark">D</div><p class="eyebrow">Servizi Dussmann · Appalti</p><h1>${title}</h1><p>${sub}</p>${content}</section>`;}
+ function frame(title,sub,content){root.hidden=false;root.innerHTML=`<section class="access-card"><img class="access-mark" src="logo-dussmann.jpg" alt="Dussmann" width="64" height="64"><p class="eyebrow">Servizi Dussmann · Appalti</p><h1>${title}</h1><p>${sub}</p>${content}</section>`;}
  function error(message){const el=document.getElementById('access-error');if(el)el.textContent=message;}
  function login(message=''){
   document.body.classList.add('locked');
@@ -40,7 +40,7 @@
   };
  }
  function shell(){
-  document.querySelector('.brand').innerHTML=`<span class="brand-symbol">D</span><span>${cdc}<small>${escape(cdcs[cdc])}</small></span>`;
+  document.querySelector('.brand').innerHTML=`<img class="brand-symbol" src="logo-dussmann.jpg" alt="Dussmann" width="44" height="44"><span>${cdc}<small>${escape(cdcs[cdc])}</small></span>`;
   document.querySelector('.side-foot').innerHTML=`<span class="pill">CDC ${cdc}</span><p>${escape(cdcs[cdc])}<br>Servizi di pulizia</p><small>${cdc==='N157'?'PDA Rev.03 · POA dicembre 2026':'Documenti in attesa di caricamento'}</small>`;
   document.querySelector('.header-right').innerHTML=`<label class="cdc-label">CDC <select id="cdc-select" aria-label="CDC da consultare">${user.cdcs.map(c=>`<option value="${c}" ${c===cdc?'selected':''}>${c} · ${escape(cdcs[c])}</option>`).join('')}</select></label><span class="user-name">${escape(user.name)}</span><button class="btn secondary small" id="account-button">Account</button><button class="btn secondary small" id="logout-button">Esci</button>`;
   document.getElementById('cdc-select').onchange=async e=>{cdc=e.target.value;await activate()};
