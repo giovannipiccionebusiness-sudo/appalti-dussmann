@@ -14,7 +14,7 @@
   if(!r.ok){if(r.status===401&&action!=='login'){clear();login(result.error)}throw Error(result.error||'Operazione non riuscita.')}
   return result;
  }
- function frame(title,sub,content){root.hidden=false;root.innerHTML=`<section class="access-card"><img class="access-mark" src="logo-dussmann.jpg" alt="Dussmann" width="64" height="64"><p class="eyebrow">Servizi Dussmann · Appalti</p><h1>${title}</h1><p>${sub}</p>${content}</section>`;}
+ function frame(title,sub,content){root.hidden=false;root.innerHTML=`<section class="access-card"><img class="access-mark" src="app-icon-192.png" alt="Appalti Dussmann" width="64" height="64"><p class="eyebrow">Servizi Dussmann · Appalti</p><h1>${title}</h1><p>${sub}</p>${content}</section>`;}
  function error(message){const el=document.getElementById('access-error');if(el)el.textContent=message;}
  function login(message=''){
   document.body.classList.add('locked');
