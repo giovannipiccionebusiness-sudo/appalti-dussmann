@@ -1,0 +1,7 @@
+*.pdf
+*.xlsx
+/data.json
+*.credentials.json
+*.sessions.json
+.env
+.env.*
