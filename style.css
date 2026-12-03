@@ -62,4 +62,4 @@ img.access-mark{display:block;width:64px;height:64px;object-fit:contain;backgrou
 .poa-check{display:flex;align-items:flex-start;gap:12px;margin:16px 0;font-size:1rem}.poa-check input{width:24px;height:24px;flex-shrink:0}
 @media(max-width:640px){.poa-monthbar{align-items:stretch;flex-direction:column}.poa-monthbar select,.poa-monthbar .btn{width:100%;min-width:0}.poa-upload,.poa-preview{padding:18px}#poa-page .actions{display:flex;flex-direction:column}#poa-page .actions .btn{width:100%;white-space:normal}.poa-file h3{font-size:1.05rem}}
 
-.site-schedule{font-size:1rem;line-height:1.5;color:#224856;font-weight:600;white-space:normal;overflow-wrap:anywhere;margin:12px 0}
+.site-schedule{display:block;font-size:1rem;line-height:1.5;color:#63310e;background:#fff1c2;border:1px solid #e8c15a;border-left:5px solid #ac244a;border-radius:10px;padding:12px 14px;font-weight:750;white-space:normal;overflow-wrap:anywhere;margin:16px 0;max-width:100%;box-sizing:border-box}
