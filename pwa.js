@@ -55,7 +55,7 @@
  function offerUpdate(worker){waitingWorker=worker;updateButton.hidden=false;if(standalone())installButton.hidden=true;dock.hidden=false}
  updateButton.onclick=()=>{if(waitingWorker){refreshRequested=true;updateButton.disabled=true;waitingWorker.postMessage({type:'SKIP_WAITING'})}};
  if('serviceWorker' in navigator){
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshRequested)window.location.reload()});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{waitingWorker=null;updateButton.hidden=true;updateButton.disabled=false;dock.hidden=standalone()||installButton.hidden;if(refreshRequested)window.location.reload()});
   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
    if(reg.waiting)offerUpdate(reg.waiting);
    reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)offerUpdate(worker)})});
