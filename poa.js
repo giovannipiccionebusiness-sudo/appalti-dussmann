@@ -6,7 +6,8 @@ const main=()=>document.getElementById('main');
 const api=(a,b)=>window.Appalti.api(a,b);
 function safe(){return window.Appalti.ready&&window.Appalti.cdc==='N157';}
 function months(){return [...new Set(['2026-12',...archive.files.flatMap(f=>f.months)])].sort();}
-function currentData(){const d=overlay(base,archive.rows,month);d.sites=d.sites.map(s=>({...s,future:s.start&&/^\d{2}\/\d{2}\/\d{4}$/.test(s.start)?s.start.slice(6)+'-'+s.start.slice(3,5)>month:s.future}));return d;}
+function isFutureSite(s){return s.start&&/^\d{2}\/\d{2}\/\d{4}$/.test(s.start)?s.start.slice(6)+'-'+s.start.slice(3,5)>month:!!s.future;}
+function currentData(){const d=overlay(base,archive.rows,month);d.sites=d.sites.map(s=>({...s,future:isFutureSite(s)}));return d;}
 async function load(m=month){const current=++epoch;const result=await api('poa_state',{month:m});if(current!==epoch||!safe())return false;archive=result;month=m;return true;}
 function message(text,error=false){const e=document.getElementById('poa-status');if(e){e.textContent=text;e.setAttribute('role',error?'alert':'status');}}
 function controls(){document.querySelectorAll('#poa-page button,#poa-page input').forEach(e=>e.disabled=busy);}
@@ -32,9 +33,32 @@ function bindPreview(){
   try{const result=await form('poa_import');if(!safe())return;const first=preview.files.flatMap(f=>f.months).sort()[0];files=[];preview=null;if(await load(first)){window.N157.applyPoa(currentData());message(`Importazione completata: ${result.rows} attività aggiornate. Mese selezionato: ${label(month)}.`);}}catch(e){if(safe())message(e.message+' Se la connessione si è interrotta, aggiorna l’elenco prima di riprovare.',true);}finally{busy=false;controls();}
  });
 }
+let showAllSitesInitially=true;
+function highlightSites(){
+ if(!safe()||!base)return;
+ const byCode=new Map(base.sites.map(s=>[s.code,s]));
+ main().querySelectorAll('.site-card').forEach(card=>{
+  const button=card.querySelector('[data-site]'),site=button&&byCode.get(button.dataset.site);if(!site)return;
+  const future=isFutureSite(site);card.classList.toggle('site-planned',future);card.classList.toggle('site-operating',!future);
+  let badge=card.querySelector('.site-state');if(!badge){badge=document.createElement('span');badge.className='site-state';card.querySelector('.site-code')?.after(badge);}
+  const text=future?'Avvio previsto · '+site.start:'Attiva nel periodo';if(badge.textContent!==text)badge.textContent=text;
+  badge.classList.toggle('is-planned',future);badge.classList.toggle('is-active',!future);
+ });
+ if((location.hash.slice(1).split('?')[0]||'home')!=='sites')return;
+ const results=document.getElementById('site-results'),select=document.getElementById('site-status');if(!results||!select)return;
+ if(showAllSitesInitially){showAllSitesInitially=false;select.value='all';select.dispatchEvent(new Event('change',{bubbles:true}));return highlightSites();}
+ let summary=document.getElementById('site-state-summary');if(!summary){summary=document.createElement('div');summary.id='site-state-summary';summary.className='chips site-state-summary';summary.setAttribute('role','group');summary.setAttribute('aria-label','Stato delle sedi');results.before(summary);}
+ const upcoming=base.sites.filter(isFutureSite).length,active=base.sites.length-upcoming;
+ const options=[['all','Tutte le sedi',base.sites.length],['active','Attive',active],['future','Avvii previsti',upcoming]];
+ const html=options.map(([value,name,count])=>`<button class="chip ${select.value===value?'active':''}" data-site-state="${value}" aria-pressed="${select.value===value}">${name} (${count})</button>`).join('');
+ if(summary.innerHTML!==html){summary.innerHTML=html;summary.querySelectorAll('[data-site-state]').forEach(button=>button.onclick=()=>{select.value=button.dataset.siteState;select.dispatchEvent(new Event('change',{bubbles:true}));highlightSites();});}
+}
+const sitesObserver=new MutationObserver(()=>highlightSites());
+const sitesRoot=main();if(sitesRoot)sitesObserver.observe(sitesRoot,{childList:true,subtree:true});
 function decorate(){
  if(!safe()||!base)return;
  const route=location.hash.slice(1).split('?')[0]||'home';
+ highlightSites();
  const foot=document.querySelector('.side-foot small');if(foot)foot.textContent='PDA Rev.03 · POA '+label(month);
  const crumb=document.getElementById('breadcrumb');if(crumb&&!crumb.textContent.endsWith(' · '+label(month)))crumb.textContent+=' · '+label(month);
  if(route==='docs'){
@@ -49,4 +73,4 @@ function decorate(){
 }
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-poa-file]');if(!b)return;e.preventDefault();if(!safe())return;const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;try{const r=await api('poa_file',{id:b.dataset.poaFile});if(tab)tab.location=r.url;else window.alert('Consenti l’apertura di nuove schede per scaricare il file.');}catch(err){tab?.close();window.alert(err.message);}});
-window.Poa={get monthLabel(){return label(month)},get month(){return month},renderPage,decorate,presidioText(r){return r?`Frequenza ${r.freq}. Giorni: ${r.days}. Fonte: ${r.source}`:'Non presente nel POA selezionato.';},async activate(data,cdc){epoch++;base=data;files=[];preview=null;month='2026-12';if(cdc!=='N157')return data;const result=await api('poa_state',{month});if(!safe())return data;archive=result;return currentData();}};
+window.Poa={get monthLabel(){return label(month)},get month(){return month},renderPage,decorate,presidioText(r){return r?`Frequenza ${r.freq}. Giorni: ${r.days}. Fonte: ${r.source}`:'Non presente nel POA selezionato.';},async activate(data,cdc){epoch++;base=data;files=[];preview=null;month='2026-12';showAllSitesInitially=true;if(cdc!=='N157')return data;const result=await api('poa_state',{month});if(!safe())return data;archive=result;return currentData();}};

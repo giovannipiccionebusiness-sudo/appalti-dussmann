@@ -1,4 +1,4 @@
-import './poa.js?v=14';
+import './poa.js?v=15';
 'use strict';
 window.Appalti.start(async(data,cdc)=>{
  if(!window.Appalti.renderApp){

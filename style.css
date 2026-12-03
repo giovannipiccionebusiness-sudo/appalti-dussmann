@@ -63,3 +63,7 @@ img.access-mark{display:block;width:64px;height:64px;object-fit:contain;backgrou
 @media(max-width:640px){.poa-monthbar{align-items:stretch;flex-direction:column}.poa-monthbar select,.poa-monthbar .btn{width:100%;min-width:0}.poa-upload,.poa-preview{padding:18px}#poa-page .actions{display:flex;flex-direction:column}#poa-page .actions .btn{width:100%;white-space:normal}.poa-file h3{font-size:1.05rem}}
 
 .site-schedule{display:inline-block;font-size:.875rem;line-height:1.35;color:#69491e;background:#fff7dd;border:1px solid #eadcae;border-radius:6px;padding:4px 8px;font-weight:600;white-space:normal;overflow-wrap:anywhere;margin:8px 0 12px;max-width:100%;box-sizing:border-box}
+
+.site-card.site-operating{border-left:3px solid #31816a}.site-card.site-planned{border-left:3px solid #bf861c;background:#fffdf6}.site-state{display:inline-block;margin:12px 0 0;padding:4px 9px;border-radius:6px;font-size:.875rem;line-height:1.35;font-weight:650;max-width:100%;overflow-wrap:anywhere}.site-state.is-active{background:#e8f4ee;color:#215e49}.site-state.is-planned{background:#fff0ca;color:#77500e}.site-state-summary{margin:18px 0 8px;gap:8px}.site-state-summary button{white-space:normal}
+
+.site-planned .badges .badge.future{display:none}
