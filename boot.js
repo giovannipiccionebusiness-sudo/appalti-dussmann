@@ -1,8 +1,9 @@
-import {renderN153} from './n153.js?v=23';
-import './poa.js?v=17';
+import {renderN153} from './n153.js?v=24';
+import './poa.js?v=24';
 'use strict';
 window.Appalti.start(async(data,cdc)=>{
- if(cdc==='N153'){delete window.N157;renderN153(data);return;}
+ if(cdc==='N153'){delete window.N157;const prepared=await window.Poa.activate(data,cdc);if(window.Appalti.ready&&window.Appalti.cdc===cdc)renderN153(prepared);return;}
+ delete window.N153;
 
  if(!window.Appalti.renderApp){
   const {code}=await window.Appalti.api('operational_code');

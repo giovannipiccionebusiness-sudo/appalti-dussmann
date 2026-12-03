@@ -26,27 +26,29 @@ export function parsePoa(wb,XLSX,filename){
   const fr=rows[header].findIndex(v=>/^freq\.?$/i.test(String(v).trim())),days=[];
   for(let c=fr+1;c<rows[header].length;c++){const d=Number(rows[header][c]);if(Number.isInteger(d)&&d>=1&&d<=31)days.push([c,d]);}
   if(days.length<28)throw Error('Colonne del calendario mancanti nel foglio '+sheet+'.');
-  const maxDay=new Date(Number(pm[2]),m+1,0).getDate();let site='',kind='',area=0,areaWeekDays=null,service='';recognised++;periods.add(month);
+  const maxDay=new Date(Number(pm[2]),m+1,0).getDate();let site='',kind='',area=0,areaWeekDays=null,service='',activityCode='';recognised++;periods.add(month);
   for(let i=header+1;i<rows.length;i++){
    const row=rows[i],text=String(row[0]||'').trim(),n=norm(text),freq=String(row[fr]||'').trim().toUpperCase();
    if(text.length>2000)throw Error('Testo troppo lungo alla riga '+(i+1));
-   const building=text.match(/^(GUFL\d+_\d+)\b/i);if(building){site=building[1].toUpperCase();kind='';area=0;areaWeekDays=null;service='';continue;}
-   if(n.startsWith('servizio ')){service=n;area=0;areaWeekDays=null;kind=n.includes('presidio')?'Presidio':n.includes('programmabili')?'Programmabile':'Base';continue;}
+   const building=text.match(/^(GUFL\d+_\d+)\b/i);if(building){site=building[1].toUpperCase();kind='';area=0;areaWeekDays=null;service='';activityCode='';continue;}
+   if(n.startsWith('servizio ')){activityCode='';service=n;area=0;areaWeekDays=null;kind=n.includes('presidio')?'Presidio':n.includes('programmabili')?'Programmabile':'Base';continue;}
    const a=text.match(/Area\s+Omogenea\s+(\d+)/i);if(a){area=Number(a[1]);areaWeekDays=weeklyDays(text);continue;}
+   const codeHeading=text.match(/^PP[._-](\d+)/i);if(codeHeading){activityCode='PP_'+Number(codeHeading[1]);area=0;areaWeekDays=null;continue;}
    if(!freq)continue;
    if(!service.includes('pulizia')){ignored++;continue;}
    if(!site||!kind)throw Error('Sede o servizio non riconosciuto alla riga '+(i+1));
-   const type=text.match(/Tipo\s*(\d+)/i);const ra=type?Number(type[1]):area;
-   if(!ra||ra>12)throw Error('Tipo di area non riconosciuto alla riga '+(i+1));
+   const type=text.match(/Tipo\s*(\d+)/i);const ra=type?Number(type[1]):/aree esterne/i.test(text)?12:area;
+   const transversal=site.startsWith('GUFL300024_')&&(kind==='Presidio'||(activityCode==='PP_43'&&/deragnatura/i.test(text)));
+   if((!ra&&!transversal)||ra>12)throw Error('Tipo di area non riconosciuto alla riga '+(i+1));
    const scheduled=[];
    for(const [c,d] of days){const val=String(row[c]??'').trim();if(!val)continue;if(!/^(x|1|✓|✔)$/i.test(val))throw Error('Indicazione calendario non riconosciuta alla riga '+(i+1)+', giorno '+d+'.');if(d>maxDay)throw Error('Data non valida: giorno '+d+' di '+month+'.');scheduled.push(d);}
    const task=kind==='Programmabile'?text.replace(/\s*-\s*Tipo\s*\d+.*$/i,'').trim():text;
    const declaredDays=weeklyDays(text)||areaWeekDays;
-   const r={site,area:ra,kind,task,freq,weekDays:freq==='G'?declaredDays:null,weekDaysSource:freq==='G'&&declaredDays?'POA':null,days:scheduled,sheet,row:i+1};r.key=keyOf(r);records.push({...r,month});
+   const r={site,area:ra,kind,task,freq,...(site.startsWith('GUFL300024_')?{code:kind==='Programmabile'?activityCode:kind==='Presidio'?'PP_62':''}:{}),weekDays:freq==='G'?declaredDays:null,weekDaysSource:freq==='G'&&declaredDays?'POA':null,days:scheduled,sheet,row:i+1};r.key=keyOf(r);records.push({...r,month});
   }
  }
  if(!recognised||!records.length)throw Error('Nessuna attività di pulizia POA riconosciuta. Usa il modello POA con colonne Freq. e giorni.');
- const seen=new Map();for(const r of records){const k=r.month+'|'+r.key,old=seen.get(k);if(old&&JSON.stringify([old.freq,old.days,old.weekDays])!==JSON.stringify([r.freq,r.days,r.weekDays]))throw Error('Attività duplicata con dati diversi: '+r.site+', riga '+r.row);seen.set(k,r);}
+ const seen=new Map();for(const r of records){const k=r.month+'|'+r.key+(r.site.startsWith('GUFL300024_')?'|row:'+r.row:''),old=seen.get(k);if(old&&JSON.stringify([old.freq,old.days,old.weekDays])!==JSON.stringify([r.freq,r.days,r.weekDays]))throw Error('Attività duplicata con dati diversi: '+r.site+', riga '+r.row);seen.set(k,r);}
  return {filename,ignored,months:[...periods].sort(),rows:[...seen.values()]};
 }
 export function overlay(base,rows,month){
