@@ -3,12 +3,12 @@
  let pendingInstall=null,waitingWorker=null,refreshRequested=false;
  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const dock=document.createElement('div');dock.id='pwa-dock';dock.hidden=standalone();
- dock.innerHTML='<button class="pwa-install" id="pwa-install" type="button"><img src="app-icon-192.png" width="28" height="28" alt=""><span>Installa app</span></button><button class="pwa-install" id="pwa-update" type="button" hidden>Aggiorna app</button>';
+ dock.innerHTML='<button class="pwa-install" id="pwa-install" type="button"><img src="app-icon-192.png?v=5" width="28" height="28" alt=""><span>Installa app</span></button><button class="pwa-install" id="pwa-update" type="button" hidden>Aggiorna app</button>';
  document.body.append(dock);
  const installButton=document.getElementById('pwa-install'),updateButton=document.getElementById('pwa-update');
  const networkNote=document.createElement('div');networkNote.id='pwa-network';networkNote.setAttribute('role','status');networkNote.setAttribute('aria-live','polite');document.body.append(networkNote);
  const dialog=document.createElement('dialog');dialog.id='pwa-install-dialog';dialog.setAttribute('aria-labelledby','pwa-install-title');
- dialog.innerHTML='<button type="button" class="icon-btn pwa-close" aria-label="Chiudi istruzioni di installazione">×</button><img class="pwa-dialog-icon" src="app-icon-192.png" alt="Appalti Dussmann" width="80" height="80"><h2 id="pwa-install-title">Appalti Dussmann sul telefono</h2><p id="pwa-instructions"></p><p class="detail-small">L’app si aprirà dalla schermata Home, con la sua icona. Per accedere a sedi e documenti serve una connessione Internet.</p><button class="btn" type="button" id="pwa-guide-close">Ho capito</button>';
+ dialog.innerHTML='<button type="button" class="icon-btn pwa-close" aria-label="Chiudi istruzioni di installazione">×</button><img class="pwa-dialog-icon" src="app-icon-192.png?v=5" alt="Appalti Dussmann" width="80" height="80"><h2 id="pwa-install-title">Appalti Dussmann sul telefono</h2><p id="pwa-instructions"></p><p class="detail-small">L’app si aprirà dalla schermata Home, con la sua icona. Per accedere a sedi e documenti serve una connessione Internet.</p><button class="btn" type="button" id="pwa-guide-close">Ho capito</button>';
  document.body.append(dialog);
  function closeGuide(){dialog.close()}
  dialog.querySelector('.pwa-close').onclick=closeGuide;document.getElementById('pwa-guide-close').onclick=closeGuide;

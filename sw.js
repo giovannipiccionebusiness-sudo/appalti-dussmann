@@ -1,11 +1,13 @@
 'use strict';
 const CACHE_PREFIX='appalti-dussmann-shell-';
-const CACHE_NAME=CACHE_PREFIX+'v4';
+const CACHE_NAME=CACHE_PREFIX+'v5';
 const ROOT=new URL('./',self.location.href);
-const SHELL=['./','index.html','style.css?v=4','access.js?v=4','boot.js?v=2','pwa.js?v=4','manifest.webmanifest','logo-dussmann.jpg','app-icon-180.png','app-icon-192.png','app-icon-512.png','app-icon-maskable-512.png'].map(p=>new URL(p,ROOT).href);
+const SHELL=['./','index.html','style.css?v=5','access.js?v=5','boot.js?v=2','pwa.js?v=5','logo-dussmann.jpg','app-icon-180.png?v=5','app-icon-192.png?v=5','app-icon-512.png?v=5','app-icon-maskable-512.png?v=5'].map(p=>new URL(p,ROOT).href);
 const ASSETS=new Set(SHELL);
+// The installation manifest must always be fresh, including for old cached URLs.
+const MANIFEST_PATH=new URL('manifest.webmanifest',ROOT).pathname;
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)));
+ event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
@@ -20,6 +22,7 @@ self.addEventListener('fetch',event=>{
  // Only the public shell is cached. Auth, signed URLs and all protected data
  // pass directly to the network. Other apps on the same origin are untouched.
  if(req.method!=='GET'||url.origin!==ROOT.origin||req.headers.has('authorization'))return;
+ if(url.pathname===MANIFEST_PATH){event.respondWith(fetch(req,{cache:'no-store'}));return;}
  const isRoot=url.pathname===ROOT.pathname||url.pathname===new URL('index.html',ROOT).pathname;
  if(req.mode==='navigate'&&isRoot){
   event.respondWith((async()=>{
