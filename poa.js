@@ -32,6 +32,21 @@ function bindPreview(){
   try{const result=await form('poa_import');if(!safe())return;const first=preview.files.flatMap(f=>f.months).sort()[0];files=[];preview=null;if(await load(first)){window.N157.applyPoa(currentData());message(`Importazione completata: ${result.rows} attività aggiornate. Mese selezionato: ${label(month)}.`);}}catch(e){if(safe())message(e.message+' Se la connessione si è interrotta, aggiorna l’elenco prima di riprovare.',true);}finally{busy=false;controls();}
  });
 }
-function decorate(){if(!safe()||!base)return;const bar=document.createElement('section');bar.className='poa-monthbar';bar.innerHTML=`<label for="poa-month">POA da consultare</label><select id="poa-month">${months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${esc(label(m))}</option>`).join('')}</select><a class="btn secondary small" href="#poa">POA mensili${archive.canImport?' · Carica Excel':''}</a><span id="poa-month-error" role="alert"></span>`;main().prepend(bar);bar.querySelector('select').onchange=async e=>{const target=e.target.value;e.target.disabled=true;try{if(await load(target))window.N157.applyPoa(currentData());}catch(err){bar.querySelector('#poa-month-error').textContent=err.message;e.target.value=month;}finally{e.target.disabled=false;}};document.querySelector('.side-foot small').textContent='PDA Rev.03 · POA '+label(month);}
+function decorate(){
+ if(!safe()||!base)return;
+ const route=location.hash.slice(1).split('?')[0]||'home';
+ const foot=document.querySelector('.side-foot small');if(foot)foot.textContent='PDA Rev.03 · POA '+label(month);
+ const crumb=document.getElementById('breadcrumb');if(crumb&&!crumb.textContent.endsWith(' · '+label(month)))crumb.textContent+=' · '+label(month);
+ if(route==='docs'){
+  const entry=document.createElement('section');entry.className='document';entry.innerHTML='<div class="doc-copy"><h3>POA mensili</h3><p>Scegli il mese da consultare, carica i piani Excel e visualizza l’archivio.</p></div><a class="btn secondary small" href="#poa">Apri POA mensili</a>';
+  const title=main().querySelector('.title-row');if(title)title.after(entry);else main().append(entry);
+ }
+ if(route!=='poa')return;
+ const page=document.getElementById('poa-page');if(!page)return;
+ const bar=document.createElement('section');bar.className='poa-monthbar';bar.innerHTML=`<label for="poa-month">Mese da consultare</label><select id="poa-month">${months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${esc(label(m))}</option>`).join('')}</select><span id="poa-month-error" role="alert"></span>`;
+ const intro=page.querySelector('.lede');if(intro)intro.after(bar);else page.append(bar);
+ bar.querySelector('select').onchange=async e=>{const target=e.target.value;e.target.disabled=true;try{if(await load(target))window.N157.applyPoa(currentData());}catch(err){bar.querySelector('#poa-month-error').textContent=err.message;e.target.value=month;}finally{e.target.disabled=false;}};
+}
+
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-poa-file]');if(!b)return;e.preventDefault();if(!safe())return;const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;try{const r=await api('poa_file',{id:b.dataset.poaFile});if(tab)tab.location=r.url;else window.alert('Consenti l’apertura di nuove schede per scaricare il file.');}catch(err){tab?.close();window.alert(err.message);}});
 window.Poa={get monthLabel(){return label(month)},get month(){return month},renderPage,decorate,presidioText(r){return r?`Frequenza ${r.freq}. Giorni: ${r.days}. Fonte: ${r.source}`:'Non presente nel POA selezionato.';},async activate(data,cdc){epoch++;base=data;files=[];preview=null;month='2026-12';if(cdc!=='N157')return data;const result=await api('poa_state',{month});if(!safe())return data;archive=result;return currentData();}};
