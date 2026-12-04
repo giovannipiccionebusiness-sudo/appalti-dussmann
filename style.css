@@ -88,3 +88,15 @@ img.access-mark{display:block;width:64px;height:64px;object-fit:contain;backgrou
 .pres-averages>.pres-daily small{grid-column:1/-1;margin-top:8px;overflow-wrap:normal}
 .pres-bottom{flex:1;padding:22px 23px;line-height:1.6}
 @media(max-width:760px){.pres-averages{padding:18px 20px;gap:14px 20px}.pres-bottom{padding:20px}.pres-averages>.pres-daily{padding-top:14px}}
+
+/* Compact month picker on phones; keep the label available to screen readers. */
+@media(max-width:760px){
+ .poa-monthbar{display:flex;flex-direction:row;align-items:center;gap:0;min-width:0;width:100%;margin:0 0 16px;padding:0;border:0;border-radius:0;background:transparent}
+ .title-row>.poa-monthbar{flex:0 0 100%;margin:0}
+ .poa-monthbar label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+ .poa-monthbar select{appearance:none;flex:1;min-width:0;width:100%;min-height:44px;padding:9px 40px 9px 12px;font-size:1rem;line-height:1.5;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23566b80' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+ .poa-monthbar [role=alert]:empty{display:none}
+ .poa-monthbar [role=alert]:not(:empty){margin-top:8px;font-size:.875rem;overflow-wrap:anywhere}
+ .title-row:has(>.poa-monthbar){margin-bottom:16px}
+ .title-row:has(>.poa-monthbar)+.search-box{margin-top:16px}
+}
