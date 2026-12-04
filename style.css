@@ -75,3 +75,16 @@ img.access-mark{display:block;width:64px;height:64px;object-fit:contain;backgrou
 
 /* Reserve the same two-line brand subtitle space for every CDC. */
 .brand small{min-height:33px}
+
+/* Presidio: two readable averages and a separate, full-width POA row. */
+.pres-card{display:flex;flex-direction:column}
+.pres-averages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;padding:20px 23px}
+.pres-averages>div{min-width:0}
+.pres-averages strong{font-size:1.25rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.pres-averages span{display:block;font-size:.875rem;line-height:1.45;margin-top:6px}
+.pres-averages>div:only-child{grid-column:1/-1}
+.pres-averages>.pres-daily{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.pres-averages>.pres-daily span{margin-top:0}
+.pres-averages>.pres-daily small{grid-column:1/-1;margin-top:8px;overflow-wrap:normal}
+.pres-bottom{flex:1;padding:22px 23px;line-height:1.6}
+@media(max-width:760px){.pres-averages{padding:18px 20px;gap:14px 20px}.pres-bottom{padding:20px}.pres-averages>.pres-daily{padding-top:14px}}
