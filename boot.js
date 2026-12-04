@@ -1,5 +1,5 @@
 import {renderN153} from './n153.js?v=25';
-import './poa.js?v=24';
+import './poa.js?v=26';
 'use strict';
 window.Appalti.start(async(data,cdc)=>{
  if(cdc==='N153'){delete window.N157;const prepared=await window.Poa.activate(data,cdc);if(window.Appalti.ready&&window.Appalti.cdc===cdc)renderN153(prepared);return;}

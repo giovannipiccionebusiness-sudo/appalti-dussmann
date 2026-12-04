@@ -5,6 +5,16 @@ export function normalizeN153(base){
  const fix=r=>{if(Number(r.area)===0&&/aree esterne/i.test(r.task||''))r.area=12;};
  for(const r of d.pda||[])fix(r);
  for(const r of d.plan||[]){fix(r);if(r.pda)fix(r.pda);}
+ // Appendix 4 PB9-3 names the workstation cleaning in area 9. The PDA
+ // uses a shorter furniture label. Link only this exact documented task
+ // to the same site's area-9 PB9-3 record, never by fuzzy matching.
+ const workstation=normalizedTask('Arredi: Pulizia della postazione di lavoro (scrivania, sedia, telefono, pc, stampante, poggiapiedi, cestino)');
+ for(const r of d.plan||[]){
+  if(r.area!==9||r.kind!=='Base'||normalizedTask(taskTitle(r.task))!==workstation||r.code)continue;
+  const evidence=(d.pda||[]).filter(p=>p.site===r.site&&p.area===9&&p.code==='PB9_3'&&p.qty>=0&&!/disattivazione|arrotondament[oi]/i.test(p.task));
+  if(evidence.length===1){r.code='PB9_3';r.pda=evidence[0];r.appendix=d.catalog?.PB9_3||null;}
+ }
+
  d.sites=d.sites.map(s=>({...s,areas:[...new Set([...(d.pda||[]).filter(r=>r.site===s.code).map(r=>r.area),...(d.plan||[]).filter(r=>r.site===s.code).map(r=>r.area)].filter(a=>a>0))].sort((a,b)=>a-b)}));
  return d;
 }
