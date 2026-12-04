@@ -1,7 +1,7 @@
-import {normalizedTask} from './activity-catalog.mjs?v=22';
+import {normalizedTask} from './activity-catalog.mjs?v=30';
 export const codeLabel=code=>String(code||'').replace(/_/g,'-');
 export function physicalUnit(unit){const u=String(unit||'');if(/^Euro\/Mq/i.test(u))return 'm²';if(/^Euro\/Punto/i.test(u))return 'punti';if(/^Euro\/Ora\/Mese/i.test(u))return 'ore/mese';if(/^Euro\/Ora/i.test(u))return 'ore';return u.replace(/^Euro\//,'');}
-const normalizeCode=c=>String(c||'').replace(/-/g,'_').replace(/_[56]G$/,'');
+const normalizeCode=c=>String(c||'').replace(/-/g,'_').replace(/_[567]G$/,'');
 export function presentationTask(data,area,codes,task){
  const refs=(data.presentation?.tasks||[]).filter(r=>r.area===area);
  const byCode=refs.filter(r=>r.codes.some(c=>codes.some(code=>normalizeCode(c)===normalizeCode(code))));

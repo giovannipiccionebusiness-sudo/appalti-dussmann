@@ -1,9 +1,9 @@
 // Build a consultation catalogue without altering source rows or adding frequencies.
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
 export const normalizedTask=s=>clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bmacchi\b/g,'macchie').replace(/[^a-z0-9]+/g,' ').trim();
-export function taskTitle(task){return clean(task).replace(/\s*\([56]g\)/gi,'').replace(/\s*[-:]?\s*Tipo\s+\d+.*$/i,'').replace(/:\s*Disattivazione\s*$/i,'').trim();}
+export function taskTitle(task){return clean(task).replace(/\s*\([567]g\)/gi,'').replace(/\s*[-:]?\s*(?:Area\s+)?Tipo\s+\d+.*$/i,'').replace(/:\s*Disattivazione\s*$/i,'').trim();}
 const recordKey=r=>JSON.stringify([r.site,r.code,r.task,r.start,r.unit,r.qty,r.page]);
-function pdaTitle(r){let t=taskTitle(r.task);t=t.replace(/^Area Omogenea\s+\d+\s*[-–]\s*.*?\s+-\s+/i,'').replace('_',': ').replace(/^([^:]+?)\s+-\s+/, '$1: ');return clean(t);}
+function pdaTitle(r){if(r.catalogueTask)return r.catalogueTask;let t=taskTitle(r.task);t=t.replace(/^Area Omogenea\s+\d+\s*[-–]\s*.*?\s+-\s+/i,'').replace('_',': ').replace(/^([^:]+?)\s+-\s+/, '$1: ');return clean(t);}
 export function buildCatalogue(data){
  const aliases=new Map(),aliasCandidates=new Map(),sourceTitles=new Map(),sourceCandidates=new Map(),linked=new Set();
  for(const row of data.plan){

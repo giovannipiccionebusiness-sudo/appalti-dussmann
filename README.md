@@ -1,6 +1,6 @@
 # Appalti Dussmann · Consultazione riservata
 
-Accesso con nome e PIN personale. Donato Perrone, Sergio Cesano e Sara La Cordara consultano solo N157 Unisalento. Giovanni Piccione consulta N157, N153 Corte d’Appello Lecce e N148 ENAV Brindisi. N153 dispone della consultazione riservata dei documenti caricati; N148 resta in attesa dei documenti.
+Accesso con nome e PIN personale. Donato Perrone, Sergio Cesano e Sara La Cordara consultano solo N157 Unisalento. Giovanni Piccione consulta N157, N153 Corte d’Appello Lecce e N148 ENAV Brindisi. N153 dispone della consultazione riservata dei documenti caricati; N148 ENAV dispone della stessa consultazione e gestione dei POA mensili.
 
 Il sito statico contiene soltanto interfaccia e codice. Nessun documento, dato operativo, PIN o hash dei PIN deve essere pubblicato nel repository, neppure nella cronologia Git.
 
@@ -24,9 +24,9 @@ L’interfaccia operativa con i riferimenti di appalto è conservata come `N157/
 
 ## POA mensili
 
-La sezione POA mensili consente a tutti gli utenti abilitati al rispettivo CDC (N157 o N153) di caricare fino a 12 file Excel (.xlsx/.xls), con anteprima e conferma. Mese/anno, sede, area, servizio, frequenza e giorni vengono letti sul server. L’associazione delle attività usa chiavi canoniche e alias ricavati dal POA originale e dalle fonti del piano; descrizioni sconosciute vengono bloccate. Nessuna associazione approssimativa. Il calendario assente non viene copiato da dicembre.
+La sezione POA mensili consente a tutti gli utenti abilitati al rispettivo CDC (N157, N153 o N148) di caricare fino a 12 file Excel (.xlsx/.xls), con anteprima e conferma. Mese/anno, sede, area, servizio, frequenza e giorni vengono letti sul server. L’associazione delle attività usa chiavi canoniche e alias ricavati dal POA originale e dalle fonti del piano; descrizioni sconosciute vengono bloccate. Nessuna associazione approssimativa. Il calendario assente non viene copiato da dicembre.
 
-Le importazioni di un lotto vengono applicate insieme in una transazione. Una revisione impedisce aggiornamenti concorrenti silenziosi. I file identici sono rifiutati; le sovrapposizioni con dati differenti richiedono la spunta di sostituzione. Gli originali rimangono nel bucket privato, e la cronologia dei file rimane disponibile. Le righe omesse da un file aggiuntivo non cancellano altre attività del mese. Tutti gli utenti abilitati al rispettivo CDC (N157 o N153) possono consultare i mesi e scaricare i POA; tutti gli utenti abilitati al rispettivo CDC (N157 o N153) possono importarli. Nessun PIN è modificato.
+Le importazioni di un lotto vengono applicate insieme in una transazione. Una revisione impedisce aggiornamenti concorrenti silenziosi. I file identici sono rifiutati; le sovrapposizioni con dati differenti richiedono la spunta di sostituzione. Gli originali rimangono nel bucket privato, e la cronologia dei file rimane disponibile. Le righe omesse da un file aggiuntivo non cancellano altre attività del mese. Tutti gli utenti abilitati al rispettivo CDC (N157, N153 o N148) possono consultare i mesi e scaricare i POA; tutti gli utenti abilitati al rispettivo CDC (N157, N153 o N148) possono importarli. Nessun PIN è modificato.
 
 `poa-schema.sql` è la migrazione additiva già applicata, da non rieseguire. Il deployment privato della Edge Function comprende anche `operational.js` (codice operativo riservato) e `xlsx.mjs` SheetJS CE 0.20.3, prelevato da https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs. Questi file non vengono pubblicati nel repository del sito. La dipendenza è inclusa nel bundle server e non caricata dal dispositivo durante l’importazione.
 
@@ -41,3 +41,11 @@ N153 utilizza gli stessi componenti grafici, nomi delle zone e descrizioni gener
 La gestione dei POA mensili è isolata per CDC nel servizio, nell'archivio e nella revisione delle importazioni. `poa-cdc-migration.sql` documenta la migrazione già applicata. Il bundle server comprende anche `n153-poa.mjs` e `activity-catalog.mjs`. Le righe ripetute della stessa prestazione N153 sono conservate come varianti; i giorni non sono eliminati. Il codice normalizza le etichette esplicite delle aree esterne indipendentemente da maiuscole e minuscole.
 
 Il presidio mostra le quantità documentate e le medie settimanali e giornaliere, con fonte e criterio di calcolo. In assenza del calendario mensile la media giornaliera resta indisponibile. Il file originale nella sezione Documenti mantiene il proprio mese; gli Excel importati si trovano nell'archivio POA mensili. Per completare le quantità dei materiali di N153 serve il prospetto specifico: i valori di un altro appalto non vengono copiati.
+
+## ENAV
+
+N148 usa il renderer condiviso con N153 e lo stesso sistema grafico di N157. Il parser conserva i codici immobile con più segmenti e le indicazioni esplicite su sette giorni, comprese le frequenze di più passaggi giornalieri. I servizi esclusi dalla consultazione pulizie restano negli originali, senza essere riclassificati come pulizia.
+
+Le revisioni del PDA e le quantità equivalenti rimangono nella fonte. Nella scheda unificata ENAV le quantità di calcolo comprendono le variazioni e sono distinte dalle superfici fisiche. Il presidio è identificato dal proprio codice, senza confonderlo con altre attività misurate a ore; in assenza di date nel POA non viene inventato un calendario. Materiali privi del prospetto restano da integrare.
+
+Documenti e dati ENAV risiedono soltanto nel bucket privato. Accesso e importazione richiedono l'autorizzazione N148 già attribuita all'utente. Nessun permesso di un altro utente viene ampliato automaticamente.

@@ -1,5 +1,5 @@
 begin;
-insert into n157_private.poa_revision(cdc) values('N153') on conflict do nothing;
+insert into n157_private.poa_revision(cdc) values('N153'),('N148') on conflict do nothing;
 create or replace function public.n157_poa(p_action text,p_payload jsonb default '{}'::jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare v_cdc text:=coalesce(p_payload->>'cdc','N157'); auth jsonb; uid text; rev bigint; f jsonb; r jsonb; prior jsonb; n integer:=0;
@@ -7,7 +7,7 @@ begin
  auth:=public.n157_access('me',jsonb_build_object('token',p_payload->>'token'));
  if auth ? 'error' then return auth;end if;
  if (auth->'user'->>'mustChange')::boolean then return jsonb_build_object('error','Cambia prima il PIN temporaneo.','status',403);end if;
- if v_cdc not in ('N157','N153') or not (auth->'user'->'cdcs' ? v_cdc) then return jsonb_build_object('error','CDC non autorizzato.','status',403);end if;
+ if v_cdc not in ('N157','N153','N148') or not (auth->'user'->'cdcs' ? v_cdc) then return jsonb_build_object('error','CDC non autorizzato.','status',403);end if;
  uid:=auth->'user'->>'id';
  if p_action='state' then
   select revision into rev from n157_private.poa_revision where cdc=v_cdc;

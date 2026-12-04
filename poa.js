@@ -1,17 +1,17 @@
-import {overlayN153} from './n153-poa.mjs?v=26';
+import {overlayN153} from './n153-poa.mjs?v=30';
 import {dailyPresidio} from './presidio-math.mjs?v=17';
-import {overlay} from './poa-core.mjs?v=24';
+import {overlay} from './poa-core.mjs?v=30';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=m=>new Date(Number(m.slice(0,4)),Number(m.slice(5))-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
 let activeCdc='N157';
 let base=null,archive={files:[],rows:[],revision:0,canImport:false},month='2026-12',files=[],preview=null,busy=false,epoch=0;
 const main=()=>document.getElementById('main');
 const api=(a,b={})=>{if(b instanceof FormData){b.set('cdc',activeCdc);return window.Appalti.api(a,b)}return window.Appalti.api(a,{...b,cdc:activeCdc})};
-const applyData=data=>activeCdc==='N153'?window.N153?.applyPoa(data):window.N157?.applyPoa(data);
-function safe(){return window.Appalti.ready&&window.Appalti.cdc===activeCdc&&['N157','N153'].includes(activeCdc);}
+const applyData=data=>['N153','N148'].includes(activeCdc)?window.N153?.applyPoa(data):window.N157?.applyPoa(data);
+function safe(){return window.Appalti.ready&&window.Appalti.cdc===activeCdc&&['N157','N153','N148'].includes(activeCdc);}
 function months(){return [...new Set(['2026-12',...archive.files.flatMap(f=>f.months)])].sort();}
 function isFutureSite(s){return s.start&&/^\d{2}\/\d{2}\/\d{4}$/.test(s.start)?s.start.slice(6)+'-'+s.start.slice(3,5)>month:!!s.future;}
-function currentData(){if(activeCdc==='N153')return overlayN153(base,archive.rows,month);const d=overlay(base,archive.rows,month);d.sites=d.sites.map(s=>({...s,future:isFutureSite(s)}));return d;}
+function currentData(){if(['N153','N148'].includes(activeCdc))return overlayN153(base,archive.rows,month);const d=overlay(base,archive.rows,month);d.sites=d.sites.map(s=>({...s,future:isFutureSite(s)}));return d;}
 async function load(m=month){const current=++epoch;const expectedCdc=activeCdc;const result=await api('poa_state',{month:m});if(current!==epoch||activeCdc!==expectedCdc||!safe())return false;archive=result;month=m;return true;}
 function message(text,error=false){const e=document.getElementById('poa-status');if(e){e.textContent=text;e.setAttribute('role',error?'alert':'status');}}
 function controls(){document.querySelectorAll('#poa-page button,#poa-page input').forEach(e=>e.disabled=busy);}
@@ -93,7 +93,7 @@ function decorate(){
  if(!safe()||!base)return;
  const route=location.hash.slice(1).split('?')[0]||'home';
  highlightSites();highlightPresidio();
- const foot=document.querySelector('.side-foot small');if(foot)foot.textContent='PDA Rev.03 · POA '+label(month);
+ const foot=document.querySelector('.side-foot small');if(foot)foot.textContent='PDA Rev.'+(base.pdaRevision||'03')+' · POA '+label(month);
  const crumb=document.getElementById('breadcrumb');if(crumb&&!crumb.textContent.endsWith(' · '+label(month)))crumb.textContent+=' · '+label(month);
  if(route==='docs'){
   const entry=document.createElement('section');entry.className='document';entry.innerHTML='<div class="doc-copy"><h3>POA mensili</h3><p>Scegli il mese da consultare, carica i piani Excel e visualizza l’archivio.</p></div><a class="btn secondary small" href="#poa">Apri POA mensili</a>';
@@ -107,4 +107,4 @@ function decorate(){
 }
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-poa-file]');if(!b)return;e.preventDefault();if(!safe())return;const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;try{const r=await api('poa_file',{id:b.dataset.poaFile});if(tab)tab.location=r.url;else window.alert('Consenti l’apertura di nuove schede per scaricare il file.');}catch(err){tab?.close();window.alert(err.message);}});
-window.Poa={get monthLabel(){return label(month)},get month(){return month},renderPage,decorate,presidioText(r){return r?`Frequenza ${r.freq}. Giorni: ${r.days}. Fonte: ${r.source}`:'Non presente nel POA selezionato.';},async activate(data,cdc){const expectedEpoch=++epoch;activeCdc=cdc;base=data;busy=false;archive={files:[],rows:[],revision:0,canImport:false};files=[];preview=null;month='2026-12';showAllSitesInitially=true;if(!['N157','N153'].includes(cdc))return data;const result=await api('poa_state',{month});if(!safe()||activeCdc!==cdc||epoch!==expectedEpoch)return data;archive=result;return currentData();}};
+window.Poa={get monthLabel(){return label(month)},get month(){return month},renderPage,decorate,presidioText(r){return r?`Frequenza ${r.freq}. Giorni: ${r.days}. Fonte: ${r.source}`:'Non presente nel POA selezionato.';},async activate(data,cdc){const expectedEpoch=++epoch;activeCdc=cdc;base=data;busy=false;archive={files:[],rows:[],revision:0,canImport:false};files=[];preview=null;month='2026-12';showAllSitesInitially=true;if(!['N157','N153','N148'].includes(cdc))return data;const result=await api('poa_state',{month});if(!safe()||activeCdc!==cdc||epoch!==expectedEpoch)return data;archive=result;return currentData();}};

@@ -3,7 +3,7 @@ import {buildCatalogue,normalizedTask,taskTitle} from './activity-catalog.mjs';
 export function normalizeN153(base){
  const d=structuredClone(base);
  const fix=r=>{if(Number(r.area)===0&&/aree esterne/i.test(r.task||''))r.area=12;};
- for(const r of d.pda||[])fix(r);
+ for(const r of d.pda||[]){fix(r);if(d.cdc==='N148'&&!r.catalogueTask)r.catalogueTask=r.task.split(': RDV')[0].split(': Mq fittizi')[0].replace(/^Area Omogenea\s+\d+\s*[-–]\s*.*?\s*-\s*/i,'').replace('_',': ');}
  for(const r of d.plan||[]){fix(r);if(r.pda)fix(r.pda);}
  // Appendix 4 PB9-3 names the workstation cleaning in area 9. The PDA
  // uses a shorter furniture label. Link only this exact documented task
@@ -53,6 +53,6 @@ export function overlayN153(base,rows,month){
   plan.set(r.key,(r.variants||[r]).map((v,index)=>({...original,id:'monthly-'+r.key+'|'+index,site:r.site,area:r.area,kind:r.kind,task:g.task,code:r.code||original?.code||'',freq:v.freq,days:v.days,row:v.row,weekDays:v.weekDays||null,pda:pda||null,appendix:base.catalog[r.code]||null,source:`POA ${month} · ${r.filename||'Excel importato'} · ${v.sheet}!A${v.row}`,poaFile:r.fileId||null})));
  }
  d.period=month;d.plan=[...plan.values()].flat();
- d.sites=d.sites.map(s=>({...s,future:period(s.start)>month,ended:!!s.end&&period(s.end)<=month,inPoa:d.plan.some(r=>r.site===s.code),weekDays:[...new Set(d.plan.filter(r=>r.site===s.code&&r.kind==='Base'&&r.freq==='G').map(r=>r.weekDays).filter(Boolean))].sort()}));
+ d.sites=d.sites.map(s=>({...s,future:period(s.start)>month,ended:!!s.end&&period(s.end)<=month,inPoa:d.plan.some(r=>r.site===s.code),weekDays:[...new Set(d.plan.filter(r=>r.site===s.code&&r.kind==='Base'&&/^G(?:\/\d+)?$/.test(r.freq)).map(r=>r.weekDays).filter(Boolean))].sort()}));
  return d;
 }
