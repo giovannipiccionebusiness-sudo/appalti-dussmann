@@ -72,3 +72,6 @@ img.access-mark{display:block;width:64px;height:64px;object-fit:contain;backgrou
 
 /* Calendar and secondary notes share the existing app components. */
 .n153-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:16px 0}.n153-calendar span{text-align:center;padding:9px 2px;border-radius:7px;background:#edf0f3}.n153-calendar .scheduled{background:#a92651;color:white;font-weight:700}.zone-button .n153-schedule-note{margin:6px 0 10px;font-size:.875rem;line-height:1.4;color:var(--muted)}
+
+/* Reserve the same two-line brand subtitle space for every CDC. */
+.brand small{min-height:33px}

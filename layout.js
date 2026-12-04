@@ -2,7 +2,7 @@
 (() => {
  const mobile=window.matchMedia('(max-width: 760px)');
  const labels={'site-area':'Zona','site-status':'Stato delle sedi','activity-type':'Tipo di attività'};
- const placeholders={'site-search':'Cerca una sede…','activity-search':'Cerca un’attività…','global-search':'Cerca sedi o attività…'};
+ const placeholders={'n153-global-search':'Cerca sedi o attività…','site-search':'Cerca una sede…','activity-search':'Cerca un’attività…','global-search':'Cerca sedi o attività…'};
  let scheduled=false;
  function refresh(){
   scheduled=false;
