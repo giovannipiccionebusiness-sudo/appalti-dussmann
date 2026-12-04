@@ -1,4 +1,4 @@
-import {renderN153} from './n153.js?v=24';
+import {renderN153} from './n153.js?v=25';
 import './poa.js?v=24';
 'use strict';
 window.Appalti.start(async(data,cdc)=>{
