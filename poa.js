@@ -99,10 +99,10 @@ function decorate(){
   const entry=document.createElement('section');entry.className='document';entry.innerHTML='<div class="doc-copy"><h3>POA mensili</h3><p>Scegli il mese da consultare, carica i piani Excel e visualizza l’archivio.</p></div><a class="btn secondary small" href="#poa">Apri POA mensili</a>';
   const title=main().querySelector('.title-row');if(title)title.after(entry);else main().append(entry);
  }
- if(route!=='poa')return;
- const page=document.getElementById('poa-page');if(!page)return;
+ if(!['poa','home'].includes(route))return;
+ const page=route==='poa'?document.getElementById('poa-page'):main();if(!page||page.querySelector('#poa-month'))return;
  const bar=document.createElement('section');bar.className='poa-monthbar';bar.innerHTML=`<label for="poa-month">Mese da consultare</label><select id="poa-month">${months().map(m=>`<option value="${m}" ${m===month?'selected':''}>${esc(label(m))}</option>`).join('')}</select><span id="poa-month-error" role="alert"></span>`;
- const intro=page.querySelector('.lede');if(intro)intro.after(bar);else page.append(bar);
+ const tag=route==='home'?page.querySelector('.date-tag'):null;const intro=page.querySelector('.lede');if(tag)tag.replaceWith(bar);else if(intro)intro.after(bar);else page.append(bar);
  bar.querySelector('select').onchange=async e=>{const target=e.target.value;e.target.disabled=true;try{if(await load(target))applyData(currentData());}catch(err){bar.querySelector('#poa-month-error').textContent=err.message;e.target.value=month;}finally{e.target.disabled=false;}};
 }
 
